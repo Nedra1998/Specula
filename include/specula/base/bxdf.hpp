@@ -6,6 +6,7 @@
 #include <fmt/base.h>
 #include <magic_enum/magic_enum.hpp>
 #include <magic_enum/magic_enum_bitwise.hpp>
+#include <magic_enum/magic_enum_flags.hpp>
 
 #include "specula/macros.hpp"
 #include "specula/util/spectrum.hpp"
@@ -52,26 +53,36 @@ namespace specula {
 
   MAGIC_ENUM_DEFINE_BITWISE_OPERATORS(BxdfFlags);
 
-  SPECULA_CPU_GPU inline bool is_reflective(BxdfFlags f) { return f & BxdfFlags::REFLECTION; }
-  SPECULA_CPU_GPU inline bool is_transmissive(BxdfFlags f) { return f & BxdfFlags::TRANSMISSION; }
-  SPECULA_CPU_GPU inline bool is_diffuse(BxdfFlags f) { return f & BxdfFlags::DIFFUSE; }
-  SPECULA_CPU_GPU inline bool is_glossy(BxdfFlags f) { return f & BxdfFlags::GLOSSY; }
-  SPECULA_CPU_GPU inline bool is_specular(BxdfFlags f) { return f & BxdfFlags::SPECULAR; }
+  SPECULA_CPU_GPU inline bool is_reflective(BxdfFlags f) {
+    return (f & BxdfFlags::REFLECTION) != BxdfFlags::UNSET;
+  }
+  SPECULA_CPU_GPU inline bool is_transmissive(BxdfFlags f) {
+    return (f & BxdfFlags::TRANSMISSION) != BxdfFlags::UNSET;
+  }
+  SPECULA_CPU_GPU inline bool is_diffuse(BxdfFlags f) {
+    return (f & BxdfFlags::DIFFUSE) != BxdfFlags::UNSET;
+  }
+  SPECULA_CPU_GPU inline bool is_glossy(BxdfFlags f) {
+    return (f & BxdfFlags::GLOSSY) != BxdfFlags::UNSET;
+  }
+  SPECULA_CPU_GPU inline bool is_specular(BxdfFlags f) {
+    return (f & BxdfFlags::SPECULAR) != BxdfFlags::UNSET;
+  }
   SPECULA_CPU_GPU inline bool is_non_specular(BxdfFlags f) {
-    return f & (BxdfFlags::DIFFUSE | BxdfFlags::GLOSSY);
+    return (f & (BxdfFlags::DIFFUSE | BxdfFlags::GLOSSY)) != BxdfFlags::UNSET;
   }
 
   enum class TransportMode : uint8_t { RADIANCE, IMPORTANCE };
 
-  SPECULA_CPU_GPU inline TrasportMode operator!(TrasportMode mode) {
-    return (mode == TrasportMode::RADIANCE) ? TrasportMode::IMPORTANCE : TrasportMode::RADIANCE;
+  SPECULA_CPU_GPU inline TransportMode operator!(TransportMode mode) {
+    return (mode == TransportMode::RADIANCE) ? TransportMode::IMPORTANCE : TransportMode::RADIANCE;
   }
 
   struct BsdfSample {
     BsdfSample() = default;
 
-    SPECULA_CPU_GPU BsdfSample(SampledSpectrum f, Vector3f wi, Flaot pdf, BxdfFlags flags,
-                               Float eta = 1, bool pdf_is_proportinal = false)
+    SPECULA_CPU_GPU BsdfSample(SampledSpectrum f, Vector3f wi, Float pdf, BxdfFlags flags,
+                               Float eta = 1, bool pdf_is_proportional = false)
         : f(f), wi(wi), pdf(pdf), flags(flags), eta(eta), pdf_is_proportional(pdf_is_proportional) {
     }
 
@@ -96,10 +107,10 @@ namespace specula {
     using TaggedPointer::TaggedPointer;
 
     SPECULA_CPU_GPU inline BxdfFlags flags() const;
-    SPECULA_CPU_GPU inline SampledSepctrum f(Vector3f wo, Vector3f wi, TransportMode mode) const;
+    SPECULA_CPU_GPU inline SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode) const;
 
     SPECULA_CPU_GPU inline pstd::optional<BsdfSample>
-    sample_f(Vector3f wo, Float uc, Point2f u, TrasportMode mode = TransportMode::RADIANCE,
+    sample_f(Vector3f wo, Float uc, Point2f u, TransportMode mode = TransportMode::RADIANCE,
              BxdfReflTransFlags sample_flags = BxdfReflTransFlags::ALL) const;
     SPECULA_CPU_GPU inline Float
     pdf(Vector3f wo, Vector3f wi, TransportMode mode,
@@ -111,7 +122,7 @@ namespace specula {
                         pstd::span<const Point2f> u2) const;
 
     SPECULA_CPU_GPU inline void regularize();
-  }:
+  };
 
 } // namespace specula
 
@@ -131,10 +142,10 @@ template <> struct fmt::formatter<specula::BxdfFlags> {
   }
 };
 
-template <> struct fmt::formatter<specula::TrasportMode> {
+template <> struct fmt::formatter<specula::TransportMode> {
   constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }
   template <typename FormatContext>
-  inline auto format(const specula::TrasportMode &v, FormatContext &ctx) const {
+  inline auto format(const specula::TransportMode &v, FormatContext &ctx) const {
     return format_to(ctx.out(), magic_enum::enum_name(v));
   }
 };

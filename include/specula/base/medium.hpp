@@ -121,11 +121,13 @@ template <> struct fmt::formatter<specula::Medium> {
   constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }
   template <typename FormatContext>
   inline auto format(const specula::Medium &v, FormatContext &ctx) const {
-    if (!v.ptr()) {
-      return format_to(ctx.out(), "(nullptr)");
-    }
-    auto ts = [&](auto ptr) { return format_to(ctx.out(), "{}", *ptr); };
-    return v.dispatch_cpu(ts);
+    // TODO: Uncomment formatting for medium types once they are implemented
+    return format_to(ctx.out(), "(nullptr)");
+    // if (!v.ptr()) {
+    //   return format_to(ctx.out(), "(nullptr)");
+    // }
+    // auto ts = [&](auto ptr) { return format_to(ctx.out(), "{}", *ptr); };
+    // return v.dispatch_cpu(ts);
   }
 };
 

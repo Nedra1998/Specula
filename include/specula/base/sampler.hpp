@@ -16,13 +16,6 @@ namespace specula {
   class MltSampler;
   class DebugMltSampler;
 
-  struct CameraSample {
-    Point2f pfilm;
-    Point2f plense;
-    Float time = 0;
-    Float filter_weight = 1;
-  };
-
   class Sampler : public TaggedPointer<Pmj02bnSampler, IndependentSampler, StratifiedSampler,
                                        HaltonSampler, PaddedSobolSampler, SobolSampler,
                                        ZSobolSampler, MltSampler, DebugMltSampler> {
@@ -44,5 +37,17 @@ namespace specula {
   };
 
 } // namespace specula
+
+template <> struct fmt::formatter<specula::Sampler> {
+  constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }
+  template <typename FormatContext>
+  inline auto format(const specula::Sampler &v, FormatContext &ctx) const {
+    if (!v.ptr()) {
+      return format_to(ctx.out(), "(nullptr)");
+    }
+    auto ts = [&](auto ptr) { return format_to(ctx.out(), "{}", *ptr); };
+    return v.dispatch_cpu(ts);
+  }
+};
 
 #endif // SPECULA_BASE_SAMPLER_HPP
