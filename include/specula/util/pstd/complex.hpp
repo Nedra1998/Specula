@@ -31,29 +31,53 @@ namespace specula::pstd {
    * @see https://en.cppreference.com/w/cpp/numeric/complex
    */
   template <typename T> struct complex {
-    /** @brief Real value @f$ re + 0i @f$ (implicit). */
+    /**
+     * @brief Real value @f$ re + 0i @f$ (implicit).
+     * @param re Real part.
+     */
     SPECULA_CPU_GPU complex(T re) : re(re), im(0) {}
-    /** @brief @f$ re + i\,im @f$. */
+    /**
+     * @brief @f$ re + i\,im @f$.
+     * @param re Real part.
+     * @param im Imaginary part.
+     */
     SPECULA_CPU_GPU complex(T re, T im) : re(re), im(im) {}
 
-    /** @brief Negation. */
+    /**
+     * @brief Negation.
+     * @return @f$ -re - i\,im @f$.
+     */
     SPECULA_CPU_GPU complex operator-() const { return {-re, -im}; }
 
-    /** @brief Addition. */
+    /**
+     * @brief Addition.
+     * @param z Right-hand operand.
+     * @return The sum `*this + z`.
+     */
     SPECULA_CPU_GPU complex operator+(complex z) const { return {re + z.re, im + z.im}; }
-    /** @brief Subtraction. */
+    /**
+     * @brief Subtraction.
+     * @param z Right-hand operand.
+     * @return The difference `*this - z`.
+     */
     SPECULA_CPU_GPU complex operator-(complex z) const { return {re - z.re, im - z.im}; }
-    /** @brief Multiplication @f$ (ac - bd) + i(ad + bc) @f$. */
+    /**
+     * @brief Multiplication @f$ (ac - bd) + i(ad + bc) @f$.
+     * @param z Right-hand operand @f$ c + id @f$.
+     * @return The product `*this * z`.
+     */
     SPECULA_CPU_GPU complex operator*(complex z) const {
       return {re * z.re - im * z.im, re * z.im + im * z.re};
     }
     /**
      * @brief Division by the textbook formula
      * @f$ \frac{a + ib}{c + id} = \frac{(ac + bd) + i(bc - ad)}{c^2 + d^2} @f$.
-     *
      * @note No scaling is done (no Smith's algorithm), so @f$ c^2 + d^2 @f$ can overflow or
      * underflow for large/small divisors; dividing by zero yields inf/NaN.
      * @todo The `1.0` literal makes the reciprocal a `double` computation even when `T = float`.
+     *
+     * @param z Divisor @f$ c + id @f$.
+     * @return The quotient `*this / z`.
      */
     SPECULA_CPU_GPU complex operator/(complex z) const {
       T scale = 1.0 / (z.re * z.re + z.im * z.im);
@@ -61,27 +85,62 @@ namespace specula::pstd {
     }
 
     // Hidden friends so a real scalar can appear on the left-hand side.
-    /** @brief `value + z`. */
+    /**
+     * @brief `value + z`.
+     * @param value Real left-hand operand.
+     * @param z Complex right-hand operand.
+     * @return The sum `value + z`.
+     */
     friend SPECULA_CPU_GPU complex operator+(T value, complex z) { return complex(value) + z; }
-    /** @brief `value - z`. */
+    /**
+     * @brief `value - z`.
+     * @param value Real left-hand operand.
+     * @param z Complex right-hand operand.
+     * @return The difference `value - z`.
+     */
     friend SPECULA_CPU_GPU complex operator-(T value, complex z) { return complex(value) - z; }
-    /** @brief `value * z`. */
+    /**
+     * @brief `value * z`.
+     * @param value Real left-hand operand.
+     * @param z Complex right-hand operand.
+     * @return The product `value * z`.
+     */
     friend SPECULA_CPU_GPU complex operator*(T value, complex z) { return complex(value) * z; }
-    /** @brief `value / z`. */
+    /**
+     * @brief `value / z`.
+     * @param value Real left-hand operand.
+     * @param z Complex divisor.
+     * @return The quotient `value / z`.
+     */
     friend SPECULA_CPU_GPU complex operator/(T value, complex z) { return complex(value) / z; }
 
-    /** @brief Real part. */
+    /// @brief Real part.
     T re;
-    /** @brief Imaginary part. */
+    /// @brief Imaginary part.
     T im;
   };
 
-  /** @brief Real part of `z`. @see https://en.cppreference.com/w/cpp/numeric/complex/real2 */
+  /**
+   * @brief Real part of `z`.
+   * @tparam T Scalar type.
+   * @param z Complex value.
+   * @return `z.re`.
+   * @see https://en.cppreference.com/w/cpp/numeric/complex/real2
+   */
   template <typename T> SPECULA_CPU_GPU T real(const complex<T> &z) { return z.re; }
-  /** @brief Imaginary part of `z`. @see https://en.cppreference.com/w/cpp/numeric/complex/imag2 */
+  /**
+   * @brief Imaginary part of `z`.
+   * @tparam T Scalar type.
+   * @param z Complex value.
+   * @return `z.im`.
+   * @see https://en.cppreference.com/w/cpp/numeric/complex/imag2
+   */
   template <typename T> SPECULA_CPU_GPU T imag(const complex<T> &z) { return z.im; }
   /**
    * @brief Squared magnitude @f$ re^2 + im^2 @f$ (the "field norm", not the Euclidean norm).
+   * @tparam T Scalar type.
+   * @param z Complex value.
+   * @return @f$ re^2 + im^2 @f$.
    * @see https://en.cppreference.com/w/cpp/numeric/complex/norm
    */
   template <typename T> SPECULA_CPU_GPU T norm(const complex<T> &z) {
@@ -91,6 +150,10 @@ namespace specula::pstd {
    * @brief Magnitude @f$ |z| = \sqrt{re^2 + im^2} @f$.
    * @note Computed as `sqrt(norm(z))` rather than `hypot`, so it overflows for
    * @f$ |z| \gtrsim \sqrt{T_{max}} @f$.
+   *
+   * @tparam T Scalar type; must be `float` or `double`.
+   * @param z Complex value.
+   * @return @f$ |z| @f$.
    * @see https://en.cppreference.com/w/cpp/numeric/complex/abs
    */
   template <typename T> SPECULA_CPU_GPU T abs(const complex<T> &z) {
@@ -108,6 +171,10 @@ namespace specula::pstd {
    *
    * @note `t2` is evaluated before the zero check, so for @f$ z = 0 @f$ a `0/0` NaN is computed
    * and then discarded (harmless, but may trip FP-exception traps).
+   *
+   * @tparam T Scalar type; must be `float` or `double`.
+   * @param z Complex value.
+   * @return The principal square root of `z`.
    * @see https://en.cppreference.com/w/cpp/numeric/complex/sqrt
    */
   template <typename T> SPECULA_CPU_GPU complex<T> sqrt(const complex<T> &z) {

@@ -20,12 +20,15 @@
 namespace specula::pstd {
   /**
    * @brief Exchanges `a` and `b` via three moves.
-   *
    * @note Unlike `std::swap` this is unconditionally `noexcept`, not `constexpr`, unconstrained,
    * and has no array overload.
    * @warning Being an unconstrained template in `pstd`, an unqualified `swap(a, b)` that finds
    * both this and `std::swap` through ADL (e.g. on a `pstd` type wrapping a `std` type) is
    * ambiguous; call it qualified.
+   *
+   * @tparam T Type of the swapped objects; must be move-constructible and move-assignable.
+   * @param a First object; receives the value of `b`.
+   * @param b Second object; receives the original value of `a`.
    * @see https://en.cppreference.com/w/cpp/algorithm/swap
    */
   template <typename T> SPECULA_CPU_GPU inline void swap(T &a, T &b) noexcept {
@@ -41,6 +44,12 @@ namespace specula::pstd {
    * trivially constructible (`std::bit_cast` has no such requirement).
    *
    * @note Not `constexpr`, unlike `std::bit_cast`.
+   *
+   * @tparam To Destination type; same size as `From`, trivially copyable and trivially
+   *            constructible.
+   * @tparam From Source type; trivially copyable.
+   * @param src Object whose bytes are reinterpreted.
+   * @return A `To` with the same object representation as `src`.
    * @see https://en.cppreference.com/w/cpp/numeric/bit_cast
    */
   template <class To, class From>

@@ -28,25 +28,32 @@ namespace specula::pstd {
    * @brief Fixed-size heterogeneous collection; GPU-safe subset of `std::tuple`.
    *
    * Only the two specialisations below are defined.
+   *
+   * @tparam Ts Element types.
    */
   template <typename... Ts> struct tuple;
 
-  /** @brief Empty tuple: the base case of the recursive inheritance; holds no data. */
+  /// @brief Empty tuple: the base case of the recursive inheritance; holds no data.
   template <> struct tuple<> {
     /**
      * @brief Always `void`. Not part of `std::tuple`; kept from pbrt.
      * @todo Not used by the non-empty specialisation; possibly dead.
+     *
+     * @tparam I Element index (ignored).
      */
-    template <size_t> using type = void;
+    template <size_t I> using type = void;
   };
 
   /**
    * @brief Non-empty tuple: stores the first element in `value` and inherits the rest.
    *
    * Element `0` is the most-derived `value`; element `I` lives in the `I`-th base.
+   *
+   * @tparam T Type of the first element.
+   * @tparam Ts Types of the remaining elements.
    */
   template <typename T, typename... Ts> struct tuple<T, Ts...> : tuple<Ts...> {
-    /** @brief The tuple of the remaining elements. */
+    /// @brief The tuple of the remaining elements.
     using Base = tuple<Ts...>;
 
     /**
@@ -55,32 +62,56 @@ namespace specula::pstd {
      * when the tuple is default-initialised.
      */
     tuple() = default;
-    /** @brief Copies each element. */
+    /**
+     * @brief Copies each element.
+     * @param value Initial value of the first element.
+     * @param values Initial values of the remaining elements.
+     */
     tuple(const T &value, const Ts &...values) : Base(values...), value(value) {}
     /**
      * @brief Moves each element.
      * @note Chosen only when *every* argument is an rvalue of the exact element type; mixed
      * lvalue/rvalue arguments fall back to the copying overload.
+     *
+     * @param value Value moved into the first element.
+     * @param values Values moved into the remaining elements.
      */
     tuple(T &&value, Ts &&...values) : Base(std::move(values)...), value(std::move(value)) {}
-    /** @brief Defaulted copy constructor. */
-    tuple(const tuple &) = default;
-    /** @brief Defaulted move constructor. */
-    tuple(tuple &&) = default;
+    /**
+     * @brief Defaulted copy constructor.
+     * @param other Tuple to copy.
+     */
+    tuple(const tuple &other) = default;
+    /**
+     * @brief Defaulted move constructor.
+     * @param other Tuple to move from.
+     */
+    tuple(tuple &&other) = default;
 
-    /** @brief Defaulted destructor. */
+    /// @brief Defaulted destructor.
     ~tuple() = default;
 
-    /** @brief Defaulted copy assignment. */
-    tuple &operator=(const tuple &) = default;
-    /** @brief Defaulted move assignment. */
-    tuple &operator=(tuple &&) = default;
+    /**
+     * @brief Defaulted copy assignment.
+     * @param other Tuple to copy.
+     * @return Reference to `*this`.
+     */
+    tuple &operator=(const tuple &other) = default;
+    /**
+     * @brief Defaulted move assignment.
+     * @param other Tuple to move from.
+     * @return Reference to `*this`.
+     */
+    tuple &operator=(tuple &&other) = default;
 
-    /** @brief The first element; use `pstd::get` instead of accessing this directly. */
+    /// @brief The first element; use `pstd::get` instead of accessing this directly.
     T value;
   };
 
-  /** @brief Deduces decayed element types, e.g. `tuple(1, 2.0)` is `tuple<int, double>`. */
+  /**
+   * @brief Deduces decayed element types, e.g. `tuple(1, 2.0)` is `tuple<int, double>`.
+   * @tparam Ts Types of the constructor arguments.
+   */
   template <typename... Ts> tuple(Ts &&...) -> tuple<std::decay_t<Ts>...>;
 
   /**
@@ -88,6 +119,11 @@ namespace specula::pstd {
    *
    * Recurses by upcasting `t` to its base tuple and decrementing `I`.
    *
+   * @tparam I Zero-based index of the element.
+   * @tparam T Type of the first element of `t`.
+   * @tparam Ts Types of the remaining elements of `t`.
+   * @param t Tuple to access.
+   * @return Reference to element `I` of `t`.
    * @pre `I < sizeof...(Ts) + 1`; an out-of-range index fails to compile with an unhelpful error
    * rather than a `static_assert`.
    * @see https://en.cppreference.com/w/cpp/utility/tuple/get
@@ -100,7 +136,14 @@ namespace specula::pstd {
     }
   }
 
-  /** @brief Returns the element at index `I` (const overload). */
+  /**
+   * @brief Returns the element at index `I` (const overload).
+   * @tparam I Zero-based index of the element.
+   * @tparam T Type of the first element of `t`.
+   * @tparam Ts Types of the remaining elements of `t`.
+   * @param t Tuple to access.
+   * @return Const reference to element `I` of `t`.
+   */
   template <size_t I, typename T, typename... Ts>
   SPECULA_CPU_GPU const auto &get(const tuple<T, Ts...> &t) {
     if constexpr (I == 0) {
@@ -112,10 +155,15 @@ namespace specula::pstd {
 
   /**
    * @brief Returns the first element whose type is exactly `Req`.
-   *
    * @warning Deviates from `std::get<T>`: if `Req` occurs more than once, the first match is
    * returned instead of the call being ill-formed. If `Req` does not occur, compilation fails deep
    * in the recursion (no `tuple<>` overload).
+   *
+   * @tparam Req Requested element type.
+   * @tparam T Type of the first element of `t`.
+   * @tparam Ts Types of the remaining elements of `t`.
+   * @param t Tuple to access.
+   * @return Reference to the first element of `t` of type `Req`.
    * @see https://en.cppreference.com/w/cpp/utility/tuple/get
    */
   template <typename Req, typename T, typename... Ts>
@@ -127,7 +175,14 @@ namespace specula::pstd {
     }
   }
 
-  /** @brief Returns the first element whose type is exactly `Req` (const overload). */
+  /**
+   * @brief Returns the first element whose type is exactly `Req` (const overload).
+   * @tparam Req Requested element type.
+   * @tparam T Type of the first element of `t`.
+   * @tparam Ts Types of the remaining elements of `t`.
+   * @param t Tuple to access.
+   * @return Const reference to the first element of `t` of type `Req`.
+   */
   template <typename Req, typename T, typename... Ts>
   SPECULA_CPU_GPU const auto &get(const tuple<T, Ts...> &t) {
     if constexpr (std::is_same_v<Req, T>) {
