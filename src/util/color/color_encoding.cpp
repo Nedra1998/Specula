@@ -72,14 +72,14 @@ const specula::ColorEncoding specula::ColorEncoding::get(const std::string &name
     static std::map<float, ColorEncoding> cache;
     static TracyLockable(std::mutex, mutex);
 
-    std::vector<std::string> params = split_strings_from_whitesapce(name);
+    std::vector<std::string> params = split_strings_from_whitespace(name);
     if (params.size() != 2 || params[0] != "gamma") {
-      LOG_CRITICAL("{}: expected \"gamma <value\" for color encoding", name);
+      LOG_CRITICAL("{}: expected \"gamma <value>\" for color encoding", name);
       std::quick_exit(1);
     }
     auto gamma = static_cast<Float>(::atof(params[1].c_str()));
     if (gamma == 0) {
-      LOG_CRITICAL("{}: unabled to parse gamma value", params[1]);
+      LOG_CRITICAL("{}: unable to parse gamma value", params[1]);
       std::quick_exit(1);
     }
 

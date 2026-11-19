@@ -429,7 +429,7 @@ specula::ImageAndMetadata specula::read_pfm(const std::filesystem::path &path, A
 
   FILE *fp = fopen(path.c_str(), "rb");
   if (fp == nullptr) {
-    LOG_CRITICAL("{}: unabled to open PFM file", path);
+    LOG_CRITICAL("{}: unable to open PFM file", path);
     std::quick_exit(1);
   }
   if (read_word(fp, buffer, BUFFER_SIZE) == -1) {
@@ -441,7 +441,7 @@ specula::ImageAndMetadata specula::read_pfm(const std::filesystem::path &path, A
   } else if (strcmp(buffer, "PF") == 0) {
     n_channels = 3;
   } else {
-    LOG_CRITICAL("{}: unabled to decode PFM file type: \"{}{}\"", path, buffer[0], buffer[1]);
+    LOG_CRITICAL("{}: unable to decode PFM file type: \"{}{}\"", path, buffer[0], buffer[1]);
     std::quick_exit(1);
   }
 

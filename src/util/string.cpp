@@ -43,7 +43,7 @@ bool specula::atof(std::string_view str, double *ptr) {
   return true;
 }
 
-std::vector<std::string> specula::split_strings_from_whitesapce(std::string_view str) {
+std::vector<std::string> specula::split_strings_from_whitespace(std::string_view str) {
   std::vector<std::string> ret;
 
   std::string_view::iterator start = str.begin();

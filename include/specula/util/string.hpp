@@ -11,7 +11,7 @@ namespace specula {
   bool atof(std::string_view str, double *);
   bool atof(std::string_view str, float *);
 
-  std::vector<std::string> split_strings_from_whitesapce(std::string_view str);
+  std::vector<std::string> split_strings_from_whitespace(std::string_view str);
 
   std::vector<std::string> split_string(std::string_view str, char ch);
   std::vector<int> split_string_to_ints(std::string_view str, char ch);
