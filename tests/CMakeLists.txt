@@ -17,12 +17,14 @@ add_executable(specula::tests ALIAS unit-tests)
 
 target_include_directories(unit-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 
-target_link_libraries(unit-tests PRIVATE specula::specula Catch2::Catch2)
-
-target_compile_features(unit-tests PRIVATE cxx_std_20)
+target_link_libraries(unit-tests PRIVATE specula::options specula::sanitizers specula::specula Catch2::Catch2)
 
 target_compile_options(unit-tests PRIVATE "-include" "${CMAKE_CURRENT_SOURCE_DIR}/catch2_fmt_compat.hpp")
 
+specula_enable_coverage(unit-tests)
+
 # ========== Testing ==========
 
-catch_discover_tests(unit-tests)
+# Discover tests when ctest runs instead of after every build, so instrumented
+# builds (sanitizers, coverage) do not run the binary at build time
+catch_discover_tests(unit-tests DISCOVERY_MODE PRE_TEST)

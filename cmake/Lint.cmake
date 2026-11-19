@@ -11,14 +11,19 @@ add_custom_target(check COMMENT "Running all static analysis checks...")
 # be applied to
 file(
   GLOB_RECURSE CXX_SOURCE_FILES
+  CONFIGURE_DEPENDS
+  "${PROJECT_SOURCE_DIR}/include/*.hpp"
   "${PROJECT_SOURCE_DIR}/src/*.cpp"
   "${PROJECT_SOURCE_DIR}/src/*.hpp"
-  "${PROJECT_SOURCE_DIR}/include/*.cpp"
   "${PROJECT_SOURCE_DIR}/app/*.cpp"
   "${PROJECT_SOURCE_DIR}/app/*.hpp"
   "${PROJECT_SOURCE_DIR}/tests/*.cpp"
   "${PROJECT_SOURCE_DIR}/tests/*.hpp"
+  "${PROJECT_SOURCE_DIR}/tools/*.cpp"
+  "${PROJECT_SOURCE_DIR}/tools/*.hpp"
 )
+
+cmake_host_system_information(RESULT LINT_JOBS QUERY NUMBER_OF_LOGICAL_CORES)
 
 # If clang-tidy is available, add a target to run clang-tidy static analysis
 # and add it to the global check target
@@ -30,7 +35,7 @@ if(clang-tidy_FOUND)
     add_custom_target(
       check-clang-tidy
       COMMAND
-        ${RUN_CLANG_TIDY_EXECUTABLE} -hide-progress -j 4 -use-color -quiet -p=${CMAKE_BINARY_DIR}
+        ${RUN_CLANG_TIDY_EXECUTABLE} -hide-progress -j ${LINT_JOBS} -use-color -quiet -p=${CMAKE_BINARY_DIR}
         -config-file=${PROJECT_SOURCE_DIR}/.clang-tidy ${CXX_SOURCE_FILES}
       WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
       COMMENT "Running clang-tidy static analysis..."
@@ -63,8 +68,8 @@ if(cppcheck_FOUND)
   add_custom_target(
     check-cppcheck
     COMMAND
-      ${CMAKE_COMMAND} -E env CLICOLOR_FORCE=1 ${CPPCHECK_EXECUTABLE} --quiet -j 4 --enable=all --std=c++20
-      --suppressions-list=${CMAKE_SOURCE_DIR}/.cppcheck --cppcheck-build-dir=${CMAKE_BINARY_DIR}/cppcheck
+      ${CMAKE_COMMAND} -E env CLICOLOR_FORCE=1 ${CPPCHECK_EXECUTABLE} --quiet -j ${LINT_JOBS} --enable=all --std=c++20
+      --suppressions-list=${PROJECT_SOURCE_DIR}/.cppcheck --cppcheck-build-dir=${CMAKE_BINARY_DIR}/cppcheck
       --project=${CMAKE_BINARY_DIR}/compile_commands.json -i ${CMAKE_BINARY_DIR}/**
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
     COMMENT "Running cppcheck static analysis..."
@@ -79,10 +84,13 @@ endif()
 # add it to the global check target.
 find_package(iwyu)
 if(iwyu_FOUND)
-  # If iwyu-tool is available, use it to run include-what-you-use on the entier
-  # compilation database. Otherwise, run include-what-you-use on each file
-  # sequentially.
-  if(IWYU_TOOL_EXECUTABLE)
+  # Run include-what-you-use on the entire compilation database through
+  # iwyu-tool, which supplies each file's compile flags. Running the bare
+  # executable without those flags cannot resolve any includes, so iwyu is
+  # skipped when iwyu-tool is unavailable.
+  if(NOT IWYU_TOOL_EXECUTABLE)
+    message(STATUS "iwyu-tool not found; the check-iwyu target is unavailable")
+  else()
     add_custom_target(
       check-iwyu
       COMMAND
@@ -93,23 +101,8 @@ if(iwyu_FOUND)
       COMMENT "Running include-what-you-use static analysis..."
       VERBATIM
     )
-  else()
-    # Build a list of commands to run include-what-you-use on each file
-    # individually
-    set(IWYU_COMMANDS)
-    foreach(SOURCE_FILE ${CXX_SOURCE_FILES})
-      list(APPEND IWYU_COMMANDS COMMAND "${IWYU_EXECUTABLE} ${SOURCE_FILE}")
-    endforeach()
 
-    add_custom_target(
-      check-iwyu
-      ${IWYU_COMMANDS}
-      WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-      COMMENT "Running include-what-you-use static analysis..."
-      VERBATIM
-    )
+    # Add the iwyu target as a dependency to the global check target
+    add_dependencies(check check-iwyu)
   endif()
-
-  # Add the iwyu target as a dependency to the global check target
-  add_dependencies(check check-iwyu)
 endif()

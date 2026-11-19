@@ -17,13 +17,16 @@ if(clang-format_FOUND)
   # be applied to
   file(
     GLOB_RECURSE CXX_SOURCE_FILES
+    CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/include/*.hpp"
     "${PROJECT_SOURCE_DIR}/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/*.hpp"
-    "${PROJECT_SOURCE_DIR}/include/*.cpp"
     "${PROJECT_SOURCE_DIR}/app/*.cpp"
     "${PROJECT_SOURCE_DIR}/app/*.hpp"
     "${PROJECT_SOURCE_DIR}/tests/*.cpp"
     "${PROJECT_SOURCE_DIR}/tests/*.hpp"
+    "${PROJECT_SOURCE_DIR}/tools/*.cpp"
+    "${PROJECT_SOURCE_DIR}/tools/*.hpp"
   )
 
   # Define custom targets to check and fix C++ formatting using clang-format.
@@ -56,7 +59,7 @@ if(gersemi_FOUND)
   # should be applied to. Note that the CMakeLists.txt files are not included
   # as a recursive glob to avoid accidentally including build files or other
   # generated files that may be in the source tree.
-  file(GLOB_RECURSE CMAKE_SOURCE_FILES "${PROJECT_SOURCE_DIR}/cmake/*.cmake")
+  file(GLOB_RECURSE CMAKE_SOURCE_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/cmake/*.cmake")
   list(
     APPEND CMAKE_SOURCE_FILES
     "${PROJECT_SOURCE_DIR}/CMakeLists.txt"
@@ -64,6 +67,7 @@ if(gersemi_FOUND)
     "${PROJECT_SOURCE_DIR}/docs/CMakeLists.txt"
     "${PROJECT_SOURCE_DIR}/src/CMakeLists.txt"
     "${PROJECT_SOURCE_DIR}/tests/CMakeLists.txt"
+    "${PROJECT_SOURCE_DIR}/tools/CMakeLists.txt"
   )
 
   # Define custom targets to check and fix CMake formatting using gersemi.

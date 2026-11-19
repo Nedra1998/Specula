@@ -6,8 +6,9 @@ CPMAddPackage(URI "gh:jeremy-rifkin/cpptrace@1.0.4" OPTIONS "BUILD_SHARED_LIBS O
 CPMAddPackage("gh:nemtrif/utfcpp@4.2.0")
 CPMAddPackage(URI "gh:JuliaStrings/utf8proc@2.11.3" OPTIONS "BUILD_SHARED_LIBS OFF")
 CPMAddPackage(URI "gh:gabime/spdlog@1.17.0" OPTIONS "SPDLOG_FMT_EXTERNAL ON")
-CPMAddPackage(URI "gh:wolfpld/tracy@0.13.1" OPTIONS "TRACY_ENABLE ${ENABLE_PROFILING}")
-CPMAddPackage("gh:Neargye/magic_enum@0.9.8")
+CPMAddPackage(URI "gh:wolfpld/tracy@0.13.1" OPTIONS "TRACY_ENABLE ${SPECULA_ENABLE_PROFILING}")
+# TODO: Update to the next release when available (currently depending on the bitwise header)
+CPMAddPackage("gh:Neargye/magic_enum#master")
 CPMAddPackage("gh:nothings/stb#master")
 CPMAddPackage("gh:lvandeve/lodepng#master")
 CPMAddPackage(
@@ -36,12 +37,10 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL Darwin)
 elseif(CMAKE_SYSTEM_NAME STREQUAL Linux)
   list(APPEND SPECULA_DEFINITIONS "SPECULA_IS_LINUX")
 else()
-  message(SEND_ERROR "Unknown system name: " + CMAKE_SYSTEM_NAME)
+  message(SEND_ERROR "Unknown system name: ${CMAKE_SYSTEM_NAME}")
 endif()
 
-if(CMAKE_BUILD_TYPE STREQUAL Debug)
-  list(APPEND SPECULA_DEFINITIONS "SPECULA_DEBUG_BUILD")
-endif()
+list(APPEND SPECULA_DEFINITIONS "$<$<CONFIG:Debug>:SPECULA_DEBUG_BUILD>")
 
 check_cxx_source_compiles(
   "
@@ -140,13 +139,27 @@ target_include_directories(
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:include>
+)
+
+# Third-party sources without a CMake target are included as system headers so
+# they are excluded from warnings and static analysis
+target_include_directories(
+  specula
+  SYSTEM
   PRIVATE "${stb_SOURCE_DIR}" "${lodepng_SOURCE_DIR}" "${qoi_SOURCE_DIR}" "${rply_SOURCE_DIR}"
 )
 
 target_link_libraries(
   specula
   PUBLIC spdlog::spdlog fmt::fmt TracyClient
-  PRIVATE cpptrace::cpptrace utf8cpp utf8proc magic_enum::magic_enum OpenEXR::OpenEXR
+  PRIVATE
+    specula::options
+    specula::sanitizers
+    cpptrace::cpptrace
+    utf8cpp
+    utf8proc
+    magic_enum::magic_enum
+    OpenEXR::OpenEXR
 )
 
 target_compile_features(specula PUBLIC cxx_std_20)
@@ -154,3 +167,5 @@ target_compile_features(specula PUBLIC cxx_std_20)
 target_compile_definitions(specula PUBLIC ${SPECULA_DEFINITIONS})
 
 set_target_properties(specula PROPERTIES OUTPUT_NAME "specula")
+
+specula_enable_coverage(specula)

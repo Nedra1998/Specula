@@ -15,8 +15,6 @@ add_executable(specula::app ALIAS app)
 
 target_include_directories(app PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 
-target_link_libraries(app PRIVATE specula::specula cxxopts::cxxopts)
-
-target_compile_features(app PUBLIC cxx_std_20)
+target_link_libraries(app PRIVATE specula::options specula::sanitizers specula::specula cxxopts::cxxopts)
 
 set_target_properties(app PROPERTIES OUTPUT_NAME "specula")

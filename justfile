@@ -57,6 +57,17 @@ test *ARGS: _ensure_setup
     @cmake --build "{{ buildDir }}" --target unit-tests
     @{{ buildDir }}/tests/unit-tests {{ ARGS }}
 
+# Run the test suite through ctest
+[group('test')]
+ctest *ARGS: build
+    @ctest --test-dir "{{ buildDir }}" --output-on-failure {{ ARGS }} --parallel
+
+# Run the tests and write an HTML coverage report and text summary (requires
+# configuring with `just reconfigure -DSPECULA_ENABLE_COVERAGE=ON`)
+[group('test')]
+coverage: _ensure_setup
+    @cmake --build "{{ buildDir }}" --target coverage
+
 # Run the test suite under gdb
 [group('test')]
 gdb *ARGS: _ensure_setup

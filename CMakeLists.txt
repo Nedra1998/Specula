@@ -9,18 +9,19 @@ project(Specula VERSION 0.1.0 DESCRIPTION "A C++20 Physically Based Renderer" LA
 option(BUILD_SHARED_LIBS "Build shared libraries instead of static ones" ON)
 
 # General build system options
-option(ENABLE_CCACHE "Enable ccache for faster builds" ON)
+option(SPECULA_ENABLE_CCACHE "Enable sccache or ccache for faster builds" ON)
 
 # Global compiler options
-option(ENABLE_PROFILING "Enable profiling instrumentation" OFF)
-option(ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
+option(SPECULA_ENABLE_PROFILING "Enable Tracy profiling instrumentation" OFF)
+option(SPECULA_ENABLE_COVERAGE "Enable code coverage instrumentation and the coverage target" OFF)
+option(SPECULA_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
 # Global sanitizer options
-option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
-option(ENABLE_LSAN "Enable LeakSanitizer" OFF)
-option(ENABLE_MSAN "Enable MemorySanitizer" OFF)
-option(ENABLE_TSAN "Enable ThreadSanitizer" OFF)
-option(ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
+option(SPECULA_ENABLE_ASAN "Enable AddressSanitizer" OFF)
+option(SPECULA_ENABLE_LSAN "Enable LeakSanitizer" OFF)
+option(SPECULA_ENABLE_MSAN "Enable MemorySanitizer" OFF)
+option(SPECULA_ENABLE_TSAN "Enable ThreadSanitizer" OFF)
+option(SPECULA_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
 
 # Controls for which targets to build
 option(SPECULA_BUILD_TESTS "Build unit tests" ON)
@@ -40,6 +41,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_COLOR_DIAGNOSTICS ON)
 
 string(TOLOWER ${PROJECT_NAME} PROJECT_NAME_LOWER)
@@ -53,8 +55,8 @@ git_describe(PROJECT_VERSION_COMMIT)
 # Include Cmake Package Manager for dependency management
 include(CPM)
 
-# Setup CCache if enabled and available
-if(ENABLE_CCACHE)
+# Setup CCache if enabled and available, unless a launcher was already provided
+if(SPECULA_ENABLE_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
   find_package(sccache)
   if(sccache_FOUND)
     set(CMAKE_CXX_COMPILER_LAUNCHER_VERSION ${SCCACHE_VERSION})
@@ -74,23 +76,11 @@ endif()
 
 # ========== Interface Targets ==========
 
-add_library(options INTERFACE)
-target_compile_features(options INTERFACE cxx_std_20)
+include(CompilerOptions)
+include(Sanitizers)
+include(Coverage)
 
-add_library(sanitizers INTERFACE)
-set(ENABLED_SANITIZERS "")
-function(enable_sanitizer flag name)
-  if(${flag})
-    set(ENABLED_SANITIZERS ${ENABLED_SANITIZERS} ${name} PARENT_SCOPE)
-    target_compile_options(sanitizers INTERFACE -fsanitize=${name})
-    target_link_options(sanitizers INTERFACE -fsanitize=${name})
-  endif()
-endfunction()
-enable_sanitizer(ENABLE_ASAN "address")
-enable_sanitizer(ENABLE_LSAN "leak")
-enable_sanitizer(ENABLE_MSAN "memory")
-enable_sanitizer(ENABLE_TSAN "thread")
-enable_sanitizer(ENABLE_UBSAN "undefined")
+# ========== Code Quality Targets ==========
 
 include(Format)
 include(Lint)
@@ -116,7 +106,7 @@ endif()
 # ========== Configuration Summary ==========
 
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
-  # cmake-format: off
+  # gersemi: off
   message(STATUS "====================[ ${PROJECT_NAME} v${PROJECT_VERSION} (${PROJECT_VERSION_COMMIT}) ]====================")
   message(STATUS "")
   message(STATUS "System:      ${CMAKE_SYSTEM_NAME} ${CMAKE_SYSTEM_PROCESSOR}")
@@ -127,20 +117,25 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
   endif()
   message(STATUS "Compiler:    ${CMAKE_CXX_COMPILER} (${CMAKE_CXX_COMPILER_ID}) v${CMAKE_CXX_COMPILER_VERSION}")
   message(STATUS "")
-  message(STATUS "CMAKE_BUILD_TYPE:   ${CMAKE_BUILD_TYPE}")
-  message(STATUS "BUILD_SHARED_LIBS:  ${BUILD_SHARED_LIBS}")
-  message(STATUS "ENABLE_CCACHE:      ${ENABLE_CCACHE}")
+  message(STATUS "CMAKE_BUILD_TYPE:           ${CMAKE_BUILD_TYPE}")
+  message(STATUS "BUILD_SHARED_LIBS:          ${BUILD_SHARED_LIBS}")
+  message(STATUS "SPECULA_ENABLE_CCACHE:      ${SPECULA_ENABLE_CCACHE}")
   message(STATUS "")
-  message(STATUS "SPECULA_BUILD_TESTS: ${SPECULA_BUILD_TESTS}")
-  message(STATUS "SPECULA_BUILD_DOCS:  ${SPECULA_BUILD_DOCS}")
-  message(STATUS "SPECULA_BUILD_APP:   ${SPECULA_BUILD_APP}")
+  message(STATUS "SPECULA_BUILD_TESTS:        ${SPECULA_BUILD_TESTS}")
+  message(STATUS "SPECULA_BUILD_DOCS:         ${SPECULA_BUILD_DOCS}")
+  message(STATUS "SPECULA_BUILD_APP:          ${SPECULA_BUILD_APP}")
   message(STATUS "")
-  message(STATUS "ENABLE_PROFILING:   ${ENABLE_PROFILING}")
-  message(STATUS "ENABLE_COVERAGE:    ${ENABLE_COVERAGE}")
+  message(STATUS "SPECULA_ENABLE_PROFILING:   ${SPECULA_ENABLE_PROFILING}")
+  message(STATUS "SPECULA_WARNINGS_AS_ERRORS: ${SPECULA_WARNINGS_AS_ERRORS}")
+  if(SPECULA_ENABLE_COVERAGE)
+    message(STATUS "SPECULA_ENABLE_COVERAGE:    ON (${SPECULA_COVERAGE_BACKEND})")
+  else()
+    message(STATUS "SPECULA_ENABLE_COVERAGE:    OFF")
+  endif()
   message(STATUS "")
-  string(REPLACE ";" " " ENABLED_SANITIZERS_STRING "${ENABLED_SANITIZERS}")
-  message(STATUS "SANITIZERS:         ${ENABLED_SANITIZERS_STRING}")
+  string(REPLACE ";" " " SPECULA_SANITIZERS_STRING "${SPECULA_SANITIZERS}")
+  message(STATUS "SANITIZERS:                 ${SPECULA_SANITIZERS_STRING}")
   message(STATUS "")
   message(STATUS "================================================================================")
-  # cmake-format: on
+  # gersemi: on
 endif()
