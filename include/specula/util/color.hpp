@@ -1,3 +1,11 @@
+/**
+ * @file
+ * @brief Umbrella header for Specula's colour types: RGB, XYZ, colour encodings, white balance and
+ * RGB-to-spectrum uplifting.
+ *
+ * Include this rather than the individual `color/` headers (they are IWYU-private).
+ */
+
 #ifndef SPECULA_UTIL_COLOR_HPP
 #define SPECULA_UTIL_COLOR_HPP
 
