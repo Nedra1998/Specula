@@ -3,10 +3,9 @@
  * @brief Precomputed RGB-to-spectrum coefficient tables for the supported color spaces, plus
  * their `fmt` formatter.
  *
- * Part of `specula/util/color.hpp`. Port of pbrt-v4's `RGBToSpectrumTable` (pbrt-v4 section
- * 4.6.6, after Jakob & Hanika 2019, "A Low-Dimensional Function Space for Efficient Spectral
- * Upsampling"). The tables are generated at build time by `tools/rgb2spec.cpp` (one per gamut,
- * at resolution 64) and map an RGB color to the coefficients of an
+ * Follows Jakob & Hanika 2019, "A Low-Dimensional Function Space for Efficient Spectral Upsampling"
+ * (pbrt-v4 section 4.6.6). The tables are generated at build time by `tools/rgb2spec.cpp` (one per
+ * gamut, at resolution 64) and map an RGB color to the coefficients of an
  * @ref specula::RgbSigmoidPolynomial whose spectrum reproduces that color.
  */
 

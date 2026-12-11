@@ -77,11 +77,22 @@ cannot express:
 - **The rendering context**: what role the entity plays in the renderer, why the
   algorithm was chosen, and what assumptions it makes (coordinate frames, units,
   normalisation, which quantities are radiometric).
-- **Why it exists or how it differs**, e.g. "Port of pbrt's `pstd::optional`:
-  `std::optional` cannot be relied on in GPU device code." For deviations from `std` or
-  pbrt, use a bullet list introduced by "Differences from `std::optional`:".
+- **Why it exists or how it differs**, e.g. "Device-safe optional value: `std::optional`
+  cannot be relied on in GPU device code." For deviations from `std` or pbrt, use a bullet
+  list introduced by "Differences from `std::optional`:".
 - **Behaviour a caller must know**: ownership, lifetime, numerical edge cases, what
   happens on an empty or invalid state.
+
+**Specula's code in its own right.** Describe each entity for what it is and does in
+Specula, not as a port or translation of pbrt-v4: never call a file or entity a "port of"
+pbrt. pbrt may be cited where it helps the reader, as the source of an algorithm, a book
+section to read, or the origin of a known defect ("inherited from pbrt-v4").
+
+**Only functional differences.** When comparing with pbrt-v4 or `std`, list only
+differences that change behaviour or the API a caller relies on: semantics, edge cases,
+complexity, missing or extra operations, signatures. Leave out cosmetic ones such as
+naming (snake_case vs CamelCase), assertion macros (`ASSERT` vs `CHECK`), formatting or
+internal refactors that behave the same.
 
 Keep descriptions to the point. Each sentence should tell the reader something the code
 does not already make plain; documentation that restates the code is noise, and the
@@ -166,9 +177,14 @@ reference.
 ### File blocks {#dev-docstring-guide-file}
 
 Each header begins with an `@file` block: a brief naming what the header provides, a
-short paragraph of context (what it ports, why it exists) and a `@see` to the `std` or
-external reference where one applies. IWYU-private sub-headers name their umbrella; the
-umbrella documents the namespace:
+short paragraph of context (what it is for, why it exists) and a `@see` to the `std` or
+external reference where one applies. The umbrella header documents the namespace.
+
+Don't mention include-what-you-use in doc comments ("IWYU-private: include …"): the
+`// IWYU pragma` comment in the code already records which header to include, and it is
+not API documentation.
+
+A minimal file block:
 
 ```cpp
 /**

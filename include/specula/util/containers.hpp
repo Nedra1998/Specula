@@ -1,3 +1,11 @@
+/**
+ * @file
+ * @brief Umbrella header for Specula's general-purpose containers and type-list utilities.
+ *
+ * Provides `Array2D`, `HashMap`, `InlinedVector`, `InternCache`, `SampledGrid` and the
+ * `TypePack` metafunctions.
+ */
+
 #ifndef SPECULA_UTIL_CONTAINERS_HPP
 #define SPECULA_UTIL_CONTAINERS_HPP
 

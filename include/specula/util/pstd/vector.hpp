@@ -1,9 +1,9 @@
 /**
  * @file
- * @brief `pstd::vector`, an allocator-aware dynamic array ported from pbrt-v4's `pstd::vector`.
+ * @brief `pstd::vector`, an allocator-aware dynamic array usable in code shared with the GPU.
  *
- * pbrt cannot use `std::vector` in code shared with the GPU, so it ships its own minimal vector
- * whose storage comes from a `pmr::polymorphic_allocator` (e.g. CUDA managed memory). Only the
+ * `std::vector` cannot be used in code shared with the GPU, so this minimal vector takes the place
+ * of it; its storage comes from a `pmr::polymorphic_allocator` (e.g. CUDA managed memory). Only the
  * read-only accessors are `SPECULA_CPU_GPU`; anything that allocates or destroys is host-only.
  *
  * @see https://en.cppreference.com/w/cpp/container/vector
@@ -497,7 +497,7 @@ namespace specula::pstd {
 
     /**
      * @brief Shrinks by destroying trailing elements, or grows with value-initialised ones.
-     * @note `resize(0)` on a non-empty vector also releases the buffer (pbrt behaviour); `clear()`
+     * @note `resize(0)` on a non-empty vector also releases the buffer; `clear()`
      * keeps it.
      *
      * @param n New size.

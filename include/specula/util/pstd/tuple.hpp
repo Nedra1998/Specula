@@ -2,8 +2,8 @@
  * @file
  * @brief Minimal GPU-safe replacement for `std::tuple`.
  *
- * pbrt cannot use `std::tuple` in device code, so this header provides the small subset it needs:
- * element-wise construction, CTAD and `get` by index or by type. It is built by recursive
+ * `std::tuple` is not usable in device code, so this header provides the small subset Specula
+ * needs: element-wise construction, CTAD and `get` by index or by type. It is built by recursive
  * inheritance: `tuple<T, Ts...>` derives from `tuple<Ts...>` and stores `T` in a `value` member.
  *
  * Not provided (compared to `std::tuple`): `tuple_size` / `tuple_element` (so no structured
@@ -36,7 +36,7 @@ namespace specula::pstd {
   /// @brief Empty tuple: the base case of the recursive inheritance; holds no data.
   template <> struct tuple<> {
     /**
-     * @brief Always `void`. Not part of `std::tuple`; kept from pbrt.
+     * @brief Always `void`. Not part of `std::tuple`.
      * @todo Not used by the non-empty specialisation; possibly dead.
      *
      * @tparam I Element index (ignored).

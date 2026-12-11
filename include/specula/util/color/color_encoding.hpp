@@ -3,12 +3,11 @@
  * @brief Transfer functions between 8-bit encoded pixel values and linear values (linear, sRGB
  * and gamma encodings), plus their `fmt` formatters.
  *
- * Port of the color-encoding part of pbrt-v4's `util/color.h` / `util/color.cpp`. Image files often
- * store 8-bit values in a non-linear encoding; the renderer works in linear values. A
- * @ref specula::ColorEncoding is a tagged pointer to one of three concrete encodings and is
- * attached to 8-bit @ref specula::Image data so pixel reads and writes convert through it. The
+ * Image files often store 8-bit values in a non-linear encoding; the renderer works in linear
+ * values. A @ref specula::ColorEncoding is a tagged pointer to one of three concrete encodings and
+ * is attached to 8-bit @ref specula::Image data so pixel reads and writes convert through it. The
  * free functions implement the sRGB transfer curve directly, for callers that know the encoding
- * statically. Part of `specula/util/color.hpp`.
+ * statically.
  *
  * @see https://en.wikipedia.org/wiki/SRGB#Transfer_function_(%22gamma%22)
  */
@@ -34,15 +33,15 @@ namespace specula {
    * @brief Lookup table of the sRGB decoding curve for every 8-bit value.
    *
    * Entry `i` holds the linear value of the sRGB-encoded value @f$ i / 255 @f$ (see
-   * @ref srgb_to_linear), precomputed to 10 decimal places. Placed in device constant memory on
-   * GPU builds (`SPECULA_CONST`); defined in `src/util/color/color_encoding.cpp`.
+   * @ref specula::srgb_to_linear), precomputed to 10 decimal places. Placed in device constant
+   * memory on GPU builds (`SPECULA_CONST`); defined in `src/util/color/color_encoding.cpp`.
    */
   extern SPECULA_CONST Float SRGB8_TO_LINEAR_LUT[256];
 
   /**
    * @brief Tagged pointer to a color encoding: linear, sRGB or gamma.
    *
-   * Port of pbrt's `ColorEncoding`. Each member dispatches on the tag to the concrete encoding,
+   * Each member dispatches on the tag to the concrete encoding,
    * so it can be called from CPU and GPU code without virtual functions. The encodings
    * themselves are immutable and shared: @ref LINEAR and @ref SRGB are created once by
    * @ref init, and @ref get caches one @ref GammaColorEncoding per gamma value. A
@@ -61,7 +60,6 @@ namespace specula {
 
     /**
      * @brief Decodes 8-bit encoded values to linear values.
-     *
      * @param vin Encoded input values.
      * @param vout Output linear values, nominally in @f$ [0, 1] @f$.
      * @pre `vin.size() == vout.size()` (checked with `DASSERT_EQ`), and the encoding is not null.
@@ -70,7 +68,6 @@ namespace specula {
                                           pstd::span<Float> vout) const;
     /**
      * @brief Encodes linear values to 8-bit values, clamping to @f$ [0, 255] @f$.
-     *
      * @param vin Input linear values.
      * @param vout Output encoded values.
      * @pre `vin.size() == vout.size()` (checked with `DASSERT_EQ`), and the encoding is not null.
@@ -97,7 +94,7 @@ namespace specula {
      * allocated from `alloc` on first request and cached in a mutex-guarded static map keyed by
      * the gamma value, so repeated lookups return the same pointer. Any other name, or a gamma
      * that parses as `0`, logs a critical error and terminates the process with
-     * `std::quick_exit(1)` (pbrt calls `ErrorExit`).
+     * `std::quick_exit(1)`.
      * @note `"linear"` and `"sRGB"` return null if @ref init has not run.
      *
      * @param name Encoding name, case sensitive.
@@ -125,7 +122,6 @@ namespace specula {
   public:
     /**
      * @brief Converts 8-bit values to linear values as @f$ v / 255 @f$.
-     *
      * @param vin Input 8-bit values.
      * @param vout Output linear values in @f$ [0, 1] @f$.
      * @pre `vin.size() == vout.size()` (checked with `DASSERT_EQ`).
@@ -141,7 +137,6 @@ namespace specula {
     /**
      * @brief Converts linear values to 8-bit values, rounding @f$ 255 v @f$ to nearest and
      * clamping to @f$ [0, 255] @f$.
-     *
      * @param vin Input linear values.
      * @param vout Output 8-bit values.
      * @pre `vin.size() == vout.size()` (checked with `DASSERT_EQ`).
@@ -172,7 +167,6 @@ namespace specula {
   public:
     /**
      * @brief Decodes 8-bit sRGB values to linear values via @ref SRGB8_TO_LINEAR_LUT.
-     *
      * @param vin Input sRGB-encoded values.
      * @param vout Output linear values in @f$ [0, 1] @f$.
      * @pre `vin.size() == vout.size()` (checked with `DASSERT_EQ`).
@@ -180,7 +174,6 @@ namespace specula {
     SPECULA_CPU_GPU void to_linear(pstd::span<const uint8_t> vin, pstd::span<Float> vout) const;
     /**
      * @brief Encodes linear values to 8-bit sRGB with @ref linear_to_srgb8 (no dither).
-     *
      * @param vin Input linear values; values outside @f$ (0, 1) @f$ saturate to 0 or 255.
      * @param vout Output sRGB-encoded values.
      * @pre `vin.size() == vout.size()` (checked with `DASSERT_EQ`).
@@ -207,8 +200,8 @@ namespace specula {
   public:
     /**
      * @brief Constructs the encoding and fills its lookup tables.
-     * @todo Marked `SPECULA_CPU_GPU` but calls `std::pow`, which is not device safe (same in
-     * pbrt); also not `explicit`, so a `Float` converts implicitly.
+     * @todo Marked `SPECULA_CPU_GPU` but calls `std::pow`, which is not device safe
+     * (inherited from pbrt-v4); also not `explicit`, so a `Float` converts implicitly.
      *
      * @param gamma Decoding exponent @f$ \gamma @f$; must be non-zero.
      */
@@ -216,7 +209,6 @@ namespace specula {
 
     /**
      * @brief Decodes 8-bit values as @f$ (v / 255)^{\gamma} @f$, via the 256-entry table.
-     *
      * @param vin Input encoded values.
      * @param vout Output linear values in @f$ [0, 1] @f$.
      * @pre `vin.size() == vout.size()` (checked with `DASSERT_EQ`).
@@ -228,7 +220,7 @@ namespace specula {
      *
      * Each input is clamped to @f$ [0, 1] @f$, scaled by 1023 and **truncated** to a table index,
      * so the result is that of the nearest table sample at or below `v` rather than an exact
-     * evaluation (matches pbrt).
+     * evaluation.
      *
      * @param vin Input linear values.
      * @param vout Output encoded values.
@@ -279,7 +271,7 @@ namespace specula {
    *     1.055\, L^{1/2.4} - 0.055 & \text{otherwise.}
    *   \end{cases}
    * @f]
-   * The linear segment is evaluated exactly. For the power segment, as in pbrt, the code avoids
+   * The linear segment is evaluated exactly. For the power segment, the code avoids
    * `pow` by evaluating a rational approximation @f$ L \cdot P(\sqrt{L}) / Q(\sqrt{L}) @f$
    * with degree-5 polynomials @f$ P @f$ and @f$ Q @f$, fitted on @f$ [0, 1] @f$.
    * @note Inputs are not clamped: negative values stay on the linear segment, and values above
@@ -328,16 +320,16 @@ namespace specula {
   /**
    * @brief Applies the sRGB decoding curve to an encoded value.
    *
-   * Inverse of the curve in @ref linear_to_srgb, namely
+   * Inverse of the curve in @ref specula::linear_to_srgb, namely
    * @f[
    *   \text{linear}(v) = \begin{cases}
    *     v / 12.92 & v \le 0.04045 \\
    *     \left(\frac{v + 0.055}{1.055}\right)^{2.4} & \text{otherwise.}
    *   \end{cases}
    * @f]
-   * As in pbrt, the power segment is a rational approximation @f$ v \cdot P(v) / Q(v) @f$ with
+   * The power segment is a rational approximation @f$ v \cdot P(v) / Q(v) @f$ with
    * degree-4 polynomials, fitted on @f$ [0, 1] @f$; the tests check it against
-   * @ref SRGB8_TO_LINEAR_LUT to within @f$ 10^{-5} @f$.
+   * @ref specula::SRGB8_TO_LINEAR_LUT to within @f$ 10^{-5} @f$.
    * @note Inputs are not clamped; values outside @f$ [0, 1] @f$ extrapolate the fit.
    *
    * @param value sRGB-encoded value, nominally in @f$ [0, 1] @f$.
@@ -357,7 +349,7 @@ namespace specula {
   }
 
   /**
-   * @brief Decodes an 8-bit sRGB value with a lookup in @ref SRGB8_TO_LINEAR_LUT.
+   * @brief Decodes an 8-bit sRGB value with a lookup in @ref specula::SRGB8_TO_LINEAR_LUT.
    * @param value 8-bit sRGB-encoded value.
    * @return The linear value in @f$ [0, 1] @f$.
    */

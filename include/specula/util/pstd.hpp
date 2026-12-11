@@ -1,8 +1,6 @@
 /**
  * @file
- * @brief Umbrella header for `specula::pstd`
- *
- * Include this rather than the individual `pstd/` headers (they are IWYU-private).
+ * @brief Umbrella header for `specula::pstd`.
  */
 
 #ifndef SPECULA_UTIL_PSTD_HPP
@@ -21,9 +19,9 @@
 // IWYU pragma: end_exports
 
 /**
- * @brief Device-safe subset of the C++ standard library, ported from pbrt-v4's `pstd`.
+ * @brief Device-safe subset of the C++ standard library.
  *
- * Most of `std` cannot be called from GPU code, so pbrt reimplements the pieces it needs
+ * Most of `std` cannot be called from GPU code, so Specula reimplements the pieces it needs
  * (`array`, `optional`, `span`, `tuple`, `vector`, `complex`, `pmr` allocators, some `<cmath>`
  * and `<utility>`) with every member marked `SPECULA_CPU_GPU`. Interfaces follow `std` closely
  * but are often smaller; per-entity docs note where they differ.

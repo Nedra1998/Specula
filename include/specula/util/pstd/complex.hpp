@@ -1,8 +1,8 @@
 /**
  * @file
- * @brief Minimal GPU-safe complex number type (`pstd::complex`)
+ * @brief Minimal GPU-safe complex number type (`pstd::complex`).
  *
- * `std::complex` is not usable in device code, so pbrt ships a small replacement that covers only
+ * `std::complex` is not usable in device code, so this is a small replacement that covers only
  * what the renderer needs: basic arithmetic, `norm`/`abs` and `sqrt` (used by the complex Fresnel
  * equations for conductors). Anything else from `<complex>` (`conj`, `exp`, `arg`, comparison,
  * compound assignment, ...) is intentionally absent.

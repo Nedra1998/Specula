@@ -2,8 +2,8 @@
  * @file
  * @brief Bradford chromatic adaptation: the white-balance matrix between two white points.
  *
- * Port of pbrt-v4's `WhiteBalance` and its `LMSFromXYZ` / `XYZFromLMS` matrices
- * (`util/color.h` / `util/color.cpp`). Part of `specula/util/color.hpp`.
+ * Provides the Bradford XYZ-to-LMS cone-response matrices and `white_balance`, which builds the
+ * XYZ-space matrix that maps colors seen under a source white point to a target white point.
  *
  * @see https://en.wikipedia.org/wiki/Chromatic_adaptation
  */
@@ -30,7 +30,7 @@ namespace specula {
   const SquareMatrix<3> LMS_FROM_XYZ{0.8951, 0.2664, -0.1614, -0.7502, 1.7135,
                                      0.0367, 0.0389, -0.0685, 1.0296};
   /**
-   * @brief Inverse of @ref LMS_FROM_XYZ, from Bradford LMS back to CIE XYZ.
+   * @brief Inverse of @ref specula::LMS_FROM_XYZ, from Bradford LMS back to CIE XYZ.
    *
    * Stored rounded to six significant digits, so `XYZ_FROM_LMS * LMS_FROM_XYZ` is the identity
    * only to about @f$ 10^{-6} @f$.
@@ -42,16 +42,15 @@ namespace specula {
    * @brief Returns the XYZ-to-XYZ matrix that adapts colors from white point `src_white` to
    * `target_white`.
    *
-   * A von Kries-style adaptation performed in the Bradford cone space. Both white points are
-   * lifted to XYZ with luminance @f$ Y = 1 @f$, mapped to LMS by @f$ M = @f$ @ref LMS_FROM_XYZ,
-   * and each cone response is scaled independently by the ratio of the target to the source
-   * white:
+   * A von Kries-style adaptation performed in the Bradford cone space. Both white points are lifted
+   * to XYZ with luminance @f$ Y = 1 @f$, mapped to LMS by @f$ M = @f$ @ref specula::LMS_FROM_XYZ,
+   * and each cone response is scaled independently by the ratio of the target to the source white:
    * @f[
    *   W = M^{-1}\, \operatorname{diag}\!\left(\frac{L_t}{L_s}, \frac{M_t}{M_s},
    *       \frac{S_t}{S_s}\right) M,
    * @f]
-   * so that @f$ W\, \text{XYZ}_s = \text{XYZ}_t @f$. In pbrt this is used by the film's pixel
-   * sensor to white balance captured XYZ values to the output color space's white point.
+   * so that @f$ W\, \text{XYZ}_s = \text{XYZ}_t @f$. Intended for the film's pixel sensor,
+   * to white balance captured XYZ values to the output color space's white point.
    *
    * @param src_white Source white point as CIE xy chromaticity.
    * @param target_white Target white point as CIE xy chromaticity.

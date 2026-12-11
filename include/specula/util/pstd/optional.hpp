@@ -21,7 +21,7 @@ namespace specula::pstd {
   /**
    * @brief Holds either a `T` or nothing, usable on both CPU and GPU.
    *
-   * Port of pbrt's `pstd::optional`: `std::optional` cannot be relied on in GPU device code. The
+   * Stand-in for `std::optional`, which cannot be relied on in GPU device code. The
    * value lives in raw aligned storage and is constructed with placement `new`. Differences from
    * `std::optional`:
    * - accessing an empty optional fails an `ASSERT` instead of throwing `std::bad_optional_access`;
@@ -206,7 +206,7 @@ namespace specula::pstd {
      * @brief Typed pointer into the raw storage.
      *
      * `std::launder` is required to legally reach the object placement-`new`ed there; NVCC builds
-     * skip it (as pbrt does).
+     * skip it.
      *
      * @return Pointer to `optional_value` as a `T`.
      */

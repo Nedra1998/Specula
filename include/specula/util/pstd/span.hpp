@@ -3,9 +3,8 @@
  * @brief `pstd::span`: a GPU-safe, non-owning view over contiguous memory, plus `make_span`
  * helpers.
  *
- * A trimmed-down port of pbrt's `pstd::span` (itself adapted from Abseil's `absl::Span`). It
- * exists because `std::span` is not usable in device code; every member is `SPECULA_CPU_GPU`
- * except the `std::vector` conversions, which are host-only.
+ * Modelled on Abseil's `absl::Span`. It exists because `std::span` is not usable in device code;
+ * every member is `SPECULA_CPU_GPU` except the `std::vector` conversions, which are host-only.
  *
  * Differences from `std::span`:
  * - dynamic extent only (no `Extent` template parameter);
@@ -33,7 +32,7 @@ namespace specula::pstd {
   /**
    * @brief Count value meaning "everything up to the end" for `span::subspan()`.
    *
-   * Equal to `std::numeric_limits<std::size_t>::max()` (written as `-1`, as in pbrt).
+   * Equal to `std::numeric_limits<std::size_t>::max()`.
    *
    * @see https://en.cppreference.com/w/cpp/container/span/dynamic_extent
    */
@@ -203,7 +202,7 @@ namespace specula::pstd {
      * @brief Mutable span from any mutable container with `data()` and `size()`.
      *
      * Enabled only when `T` is non-const. `explicit` so that handing a container to a function
-     * taking a mutable span is a visible decision (pbrt/Abseil behaviour).
+     * taking a mutable span is a visible decision.
      *
      * @tparam V Container type.
      * @tparam X SFINAE guard: `V` has a compatible `data()` and `size()`.
@@ -252,8 +251,7 @@ namespace specula::pstd {
 
     /**
      * @brief Copy of the first element.
-     * @note Returns by value, unlike `std::span::front()` which returns a reference (pbrt
-     * behaviour).
+     * @note Returns by value, unlike `std::span::front()` which returns a reference.
      *
      * @return Copy of `data()[0]`.
      * @pre `!empty()` (unchecked).
@@ -262,7 +260,7 @@ namespace specula::pstd {
 
     /**
      * @brief Copy of the last element.
-     * @note Returns by value, unlike `std::span::back()` (pbrt behaviour).
+     * @note Returns by value, unlike `std::span::back()`.
      *
      * @return Copy of `data()[size() - 1]`.
      * @pre `!empty()` (unchecked).

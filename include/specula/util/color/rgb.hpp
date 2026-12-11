@@ -3,10 +3,9 @@
  * @brief RGB color triple (`specula::Rgb`) with component-wise arithmetic, plus its `fmt`
  * formatter.
  *
- * Port of pbrt-v4's `RGB` class (pbrt-v4 section 4.6.2). An `Rgb` is only three numbers: it
- * carries no color space, so its meaning (linear sRGB, ACES, a texture value, ...) is defined by
- * whoever produced it, usually an `RgbColorSpace`. IWYU-private; include
- * `specula/util/color.hpp`.
+ * An `Rgb` is only three numbers: it carries no color space, so its meaning (linear sRGB, ACES,
+ * a texture value, ...) is defined by whoever produced it, usually an `RgbColorSpace` (see
+ * pbrt-v4 section 4.6.2).
  */
 
 #ifndef SPECULA_UTIL_COLOR_RGB_HPP
@@ -29,7 +28,7 @@ namespace specula {
    * Conversion to and from XYZ, and uplifting to a spectrum, go through an `RgbColorSpace`.
    *
    * The `DASSERT` checks on scalar operands are active only in debug builds
-   * (`SPECULA_DEBUG_BUILD`); component-wise `Rgb` division is unchecked, as in pbrt.
+   * (`SPECULA_DEBUG_BUILD`); component-wise `Rgb` division is unchecked.
    */
   class Rgb {
   public:

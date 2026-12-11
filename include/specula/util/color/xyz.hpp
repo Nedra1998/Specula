@@ -3,9 +3,8 @@
  * @brief CIE 1931 XYZ tristimulus triple (`specula::Xyz`) with component-wise arithmetic and xy
  * chromaticity conversions, plus its `fmt` formatter.
  *
- * Port of pbrt-v4's `XYZ` class (pbrt-v4 section 4.6.1). XYZ is the device-independent color
- * space that every `RgbColorSpace` is defined against; spectra are reduced to it by
- * `spectrum_to_xyz`. IWYU-private; include `specula/util/color.hpp`.
+ * XYZ is the device-independent color space that every `RgbColorSpace` is defined against;
+ * spectra are reduced to it by `spectrum_to_xyz` (see pbrt-v4 section 4.6.1).
  */
 
 #ifndef SPECULA_UTIL_COLOR_XYZ_HPP
@@ -39,7 +38,7 @@ namespace specula {
    * so a color can be stored as @f$ xyY @f$ (see `xy()` and `from_xyY()`).
    *
    * All arithmetic is component-wise. The `DASSERT` checks on scalar operands are active only in
-   * debug builds (`SPECULA_DEBUG_BUILD`); component-wise `Xyz` division is unchecked, as in pbrt.
+   * debug builds (`SPECULA_DEBUG_BUILD`); component-wise `Xyz` division is unchecked.
    */
   class Xyz {
   public:
@@ -63,7 +62,7 @@ namespace specula {
      *
      * Computes @f$ (X, Y) / (X + Y + Z) @f$, discarding luminance; recover the color with
      * `from_xyY(xy(), y)`.
-     * @note As in pbrt, the sum is not checked: when @f$ X + Y + Z = 0 @f$ (e.g. black) the result
+     * @note The sum is not checked: when @f$ X + Y + Z = 0 @f$ (e.g. black) the result
      * is NaN (or infinite if the sum is zero but the components are not).
      *
      * @return The chromaticity @f$ (x, y) @f$.
@@ -78,8 +77,7 @@ namespace specula {
      *   X = \frac{x\,Y}{y}, \quad Z = \frac{(1 - x - y)\,Y}{y}.
      * @f]
      * Used, e.g., by `RgbColorSpace` to turn the primaries' chromaticities into XYZ.
-     * @note If `xy.y == 0` the result is `(0, 0, 0)` rather than a division by zero (pbrt does
-     * the same).
+     * @note If `xy.y == 0` the result is `(0, 0, 0)` rather than a division by zero.
      *
      * @param xy Chromaticity coordinates @f$ (x, y) @f$.
      * @param y Luminance @f$ Y @f$ of the result; the default `1` gives unit luminance.

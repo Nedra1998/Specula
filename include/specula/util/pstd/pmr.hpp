@@ -2,11 +2,11 @@
  * @file
  * @brief GPU-friendly subset of `std::pmr`: memory resources and a polymorphic allocator.
  *
- * pbrt does not use `<memory_resource>` directly because it is not available in device code
- * (and was missing from some standard libraries when pbrt-v4 was written). This header mirrors
- * pbrt's `pstd::pmr` with only the pieces the renderer needs: the abstract @ref memory_resource,
- * a global new/delete resource, a bump-pointer @ref monotonic_buffer_resource and
- * @ref polymorphic_allocator.
+ * `<memory_resource>` is not available in device code (and is missing from some standard
+ * libraries), so this header provides only the pieces the renderer needs: the abstract
+ * @ref specula::pstd::pmr::memory_resource, a global new/delete resource, a bump-pointer
+ * @ref specula::pstd::pmr::monotonic_buffer_resource and
+ * @ref specula::pstd::pmr::polymorphic_allocator.
  *
  * @see https://en.cppreference.com/w/cpp/header/memory_resource
  */
@@ -22,9 +22,9 @@
 #endif
 
 namespace specula::pstd::pmr {
-  /// @brief Declared for parity with pbrt/`std::pmr`; not implemented.
+  /// @brief Declared for parity with `std::pmr`; not implemented.
   class synchronized_pool_resource;
-  /// @brief Declared for parity with pbrt/`std::pmr`; not implemented.
+  /// @brief Declared for parity with `std::pmr`; not implemented.
   class unsynchronized_pool_resource;
 
   /**
@@ -45,7 +45,7 @@ namespace specula::pstd::pmr {
    * implementers override the private `do_*` hooks.
    *
    * Deviations from `std`:
-   * - allocate() with `bytes == 0` returns `nullptr` without calling do_allocate() (as in pbrt).
+   * - allocate() with `bytes == 0` returns `nullptr` without calling do_allocate().
    * - deallocate() of `nullptr` is a no-op.
    * - Move construction/assignment are deleted.
    *
@@ -342,13 +342,14 @@ namespace specula::pstd::pmr {
    * @brief Allocator that forwards to a @ref memory_resource, equivalent to
    *        `std::pmr::polymorphic_allocator`.
    *
-   * This is pbrt's `Allocator` type: containers and scene objects take one so the same code can
+   * This is the type behind Specula's `Allocator` alias (as `polymorphic_allocator<std::byte>`):
+   * containers and scene objects take one so the same code can
    * allocate from host memory, CUDA managed memory or a per-thread arena.
    *
    * Deviations from `std`: the default constructor uses new_delete_resource() rather than
    * get_default_resource(); deallocate() does not pass the alignment on; the move constructor
    * is deleted; the extra object helpers (`allocate_object`, `new_object`, ...) are C++20
-   * additions that pbrt also provides.
+   * additions.
    *
    * @tparam T Element type for allocate()/deallocate(); defaults to `std::byte` for raw use.
    * @see https://en.cppreference.com/w/cpp/memory/polymorphic_allocator
@@ -436,7 +437,7 @@ namespace specula::pstd::pmr {
     }
     /**
      * @brief Frees storage from allocate().
-     * @note Passes the default alignment, not `alignof(T)`, to the resource (as pbrt does).
+     * @note Passes the default alignment, not `alignof(T)`, to the resource.
      *
      * @param p Pointer returned by allocate().
      * @param n Object count passed to the matching allocate() call.

@@ -19,10 +19,10 @@ namespace specula::pstd {
   /**
    * @brief Fixed-size array of `N` elements of `T`, usable on both CPU and GPU.
    *
-   * Port of pbrt's `pstd::array`: `std::array` cannot be relied on in GPU device code. Unlike
+   * Stand-in for `std::array`, which cannot be relied on in GPU device code. Unlike
    * `std::array` it is not an aggregate: it is built from an `std::initializer_list` and its
-   * elements are value-initialized otherwise, so `T` must be default constructible. Only the subset
-   * of the `std::array` interface that pbrt uses is provided (no `at`, `front`, `back`, `empty`,
+   * elements are value-initialized otherwise, so `T` must be default constructible. Only a subset
+   * of the `std::array` interface is provided (no `at`, `front`, `back`, `empty`,
    * reverse iterators, or ordering comparisons), and nothing is `constexpr`.
    *
    * @tparam T Element type; must be default constructible.

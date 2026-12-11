@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief GPU-safe `float`/`double` overloads of a few `<cmath>` functions
+ * @brief GPU-safe `float`/`double` overloads of a few `<cmath>` functions.
  *
  * The `std::` math functions are not callable from device code, so each wrapper forwards to the
  * C/CUDA global function (`::floorf`, ...) under `SPECULA_IS_GPU_CODE` and to `std::` otherwise.

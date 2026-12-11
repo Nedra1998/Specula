@@ -1,9 +1,9 @@
 /**
  * @file
- * @brief GPU-safe replacements for `std::swap` and `std::bit_cast`
+ * @brief GPU-safe replacements for `std::swap` and `std::bit_cast`.
  *
  * Neither `std::swap` (not `__device__`) nor `std::bit_cast` (C++20, not available in all device
- * toolchains) can be called from GPU code, so pbrt provides these minimal versions.
+ * toolchains) can be called from GPU code, so these minimal versions stand in for them.
  */
 
 #ifndef SPECULA_UTIL_PSTD_UTILITY_HPP

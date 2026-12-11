@@ -3,9 +3,8 @@
  * @brief Sigmoid-polynomial spectrum model used for RGB-to-spectrum uplifting, plus its `fmt`
  * formatter.
  *
- * Part of `specula/util/color.hpp`. Port of pbrt-v4's `RGBSigmoidPolynomial` (pbrt-v4 section
- * 4.6.6), which implements the function space of Jakob & Hanika 2019, "A Low-Dimensional Function
- * Space for Efficient Spectral Upsampling". Coefficients are produced by
+ * Implements the function space of Jakob & Hanika 2019, "A Low-Dimensional Function Space for
+ * Efficient Spectral Upsampling" (pbrt-v4 section 4.6.6). Coefficients are produced by
  * @ref specula::RgbToSpectrumTable.
  */
 
@@ -91,9 +90,9 @@ namespace specula {
      * @f$ -\infty @f$), since the formula would give @f$ \infty / \infty @f$ = NaN.
      *
      * @todo Finite `x` large enough that `sqr(x)` overflows (about @f$ 1.8 \times 10^{19} @f$ for
-     * 32-bit `Float`) gives `x / inf = 0` and so returns `0.5` instead of `~0` or `~1`. Same as
-     * pbrt; reachable from the grey case of @ref RgbToSpectrumTable::operator() for denormal
-     * inputs.
+     * 32-bit `Float`) gives `x / inf = 0` and so returns `0.5` instead of `~0` or `~1`. Inherited
+     * from pbrt-v4; reachable from the grey case of @ref specula::RgbToSpectrumTable::operator()()
+     * for denormal inputs.
      *
      * @param x Polynomial value.
      * @return Sigmoid of `x`, in @f$ [0, 1] @f$.
