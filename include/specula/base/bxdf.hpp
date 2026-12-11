@@ -48,10 +48,14 @@ namespace specula {
     GLOSSY_TRANSMISSION = GLOSSY | TRANSMISSION,
     SPECULAR_REFLECTION = SPECULAR | REFLECTION,
     SPECULA_TRANSMISSION = SPECULAR | TRANSMISSION,
-    ALL = DIFFUSE | GLOSSY | SPECULAR | REFLECTION | TRANSMISSION
+    ALL = DIFFUSE | GLOSSY | SPECULAR | REFLECTION | TRANSMISSION,
   };
 
   MAGIC_ENUM_DEFINE_BITWISE_OPERATORS(BxdfFlags);
+
+  SPECULA_CPU_GPU inline int operator&(BxdfFlags a, BxdfReflTransFlags b) {
+    return (int)a & (int)b;
+  }
 
   SPECULA_CPU_GPU inline bool is_reflective(BxdfFlags f) {
     return (f & BxdfFlags::REFLECTION) != BxdfFlags::UNSET;

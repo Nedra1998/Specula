@@ -187,9 +187,8 @@ namespace specula {
                                                int samples_per_pixel);
     SPECULA_CPU_GPU void skip_intersection(RayDifferential *ray, Float t) const;
 
-    SPECULA_CPU_GPU [[nodiscard]] RayDifferential spawn_ray(const RayDifferential &rayi,
-                                                            const Bsdf &bsdf, Vector3f wi,
-                                                            BxdfFlags flags, Float eta) const;
+    SPECULA_CPU_GPU [[nodiscard]] RayDifferential
+    spawn_ray(const RayDifferential &rayi, Vector3f wi, BxdfFlags flags, Float eta) const;
 
     Bsdf get_bsdf(const RayDifferential &ray, SampledWavelengths &lambda, Camera camera,
                   ScratchBuffer &scratch_buffer, Sampler sampler);
